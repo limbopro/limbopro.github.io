@@ -141,8 +141,6 @@ async function fetchCodes() {
     ]; // 新增 2020 年评价最佳分类
 
     dataList['当下热门🔥🔞'] = dailyBestW['monthly']
-    dataList["综合分类破2万人收藏🧸ྀི"] = dataBestrated['2wFav']
-    dataList["综合分类破3万人收藏🧸ྀི"] = dataBestrated['40000Fav']
     //dataList['昨日热门🔥🔞'] = dailyBestW['old']
     dataList['夫妻交换🎎'] = dataMax['fuqijiaohuan'];
     dataList['办公室🤤'] = dataMax['office'];
@@ -166,15 +164,8 @@ async function fetchCodes() {
     dataList['制服诱惑👩🏻‍💼'] = dataMax['zhifuyouhuo'];
     dataList['肉漫改编✍️'] = dataMax['roumangaibian'];
 
-    // dataList['综合分类破万收藏🧸ྀི'] = historyBest([dataMax['chugui'], dataMax['juru'], dataMax['renqi'], dataMax['yongzhuang'], dataMax['duop'], dataMax['roumangaibian'], dataMax['office'], dataMax['zhifuyouhuo'], dataMostwanted['most_wanted_201511']])
     // 多个分类中都出现的番号，然后汇集到一起
 
-    const onlyDuplicates = findDuplicates(dataMax['chugui'], dataMax['juru'], dataMax['renqi'], dataMax['yongzhuang'], dataMax['duop'], dataMax['roumangaibian'], dataMax['office'], dataMax['zhifuyouhuo'], dataMostwanted['most_wanted_201511'], dataBestrated['2wFav'], dataBestrated['40000Fav']);
-
-    // 对汇集到一起的番号再进行一次去重
-    //// dataList['综合分类破万人收藏🧸ྀི'] = deduplicateByNumberMaxFav(onlyDuplicates, 'no')
-    //dataList['综合分类破万人收藏🧸ྀི'] = Array.from(over10kMap.values())
-     //   .sort((a, b) => parseFavCount(b['收藏人数']) - parseFavCount(a['收藏人数']));
 
     dataList['综合●'] = [
         ...dataMax['friends'],
@@ -195,22 +186,41 @@ async function fetchCodes() {
     ];
 
 
-    const parseFavCount = (val) => Number(String(val ?? 0).replace(/,/g, '')) || 0;
-    const over10kMap = new Map();
 
-    for (const item of dataList['全部分类']) {
-        if (!item || !item.番号) continue;
-        if (parseFavCount(item['收藏人数']) > 10000) {
-            const existing = over10kMap.get(item.番号);
-            if (!existing || parseFavCount(item['收藏人数']) > parseFavCount(existing['收藏人数'])) {
-                over10kMap.set(item.番号, item);
+
+    // 创建新数组：收藏人数大于 10000（并按番号去重、保留收藏数更高的一条，最后降序）
+    const parseFavCount = (val) => Number(String(val ?? 0).replace(/,/g, '')) || 0;
+
+    function createFavOverArr(sourceList, threshold) {
+        const list = Array.isArray(sourceList) ? sourceList : [];
+        const map = new Map();
+
+        for (const item of list) {
+            if (!item || !item.番号) continue;
+            const count = parseFavCount(item['收藏人数']);
+            if (count > threshold) {
+                const prev = map.get(item.番号);
+                if (!prev || count > parseFavCount(prev['收藏人数'])) {
+                    map.set(item.番号, item);
+                }
             }
         }
+
+        return Array.from(map.values())
+            .sort((a, b) => parseFavCount(b['收藏人数']) - parseFavCount(a['收藏人数']));
     }
 
-    dataList['综合分类破万人收藏🧸ྀི'] = Array.from(over10kMap.values())
-        .sort((a, b) => parseFavCount(b['收藏人数']) - parseFavCount(a['收藏人数']));
+    // 在 dataList["全部分类"] 生成之后执行
+    const allList = Array.isArray(dataList?.['全部分类']) ? dataList['全部分类'] : [];
 
+    const over10kArr = createFavOverArr(allList, 10000);
+    const over20kArr = createFavOverArr(allList, 20000);
+    const over30kArr = createFavOverArr(allList, 30000);
+
+    // 写入目标分类与全局（注意：需放在 dataList["全部分类"] 拼接之后，避免被 Object.values 重复收集）
+    dataList['全部分类破万人收藏🧸ྀི'] = over10kArr;
+    dataList["全部分类破2万人收藏🧸ྀི"] = over20kArr;
+    dataList["全部分类破3万人收藏🧸ྀི"] = over30kArr;
 
     window.dataList = dataList;
     window.superMax = [...dataList["全部分类"]].filter((item, index, self) =>
