@@ -172,7 +172,10 @@ async function fetchCodes() {
     const onlyDuplicates = findDuplicates(dataMax['chugui'], dataMax['juru'], dataMax['renqi'], dataMax['yongzhuang'], dataMax['duop'], dataMax['roumangaibian'], dataMax['office'], dataMax['zhifuyouhuo'], dataMostwanted['most_wanted_201511'], dataBestrated['2wFav'], dataBestrated['40000Fav']);
 
     // 对汇集到一起的番号再进行一次去重
-    dataList['综合分类破万人收藏🧸ྀི'] = deduplicateByNumberMaxFav(onlyDuplicates, 'no')
+    //// dataList['综合分类破万人收藏🧸ྀི'] = deduplicateByNumberMaxFav(onlyDuplicates, 'no')
+    //dataList['综合分类破万人收藏🧸ྀི'] = Array.from(over10kMap.values())
+     //   .sort((a, b) => parseFavCount(b['收藏人数']) - parseFavCount(a['收藏人数']));
+
     dataList['综合●'] = [
         ...dataMax['friends'],
         ...dataMax['father'],
@@ -189,11 +192,27 @@ async function fetchCodes() {
 
     dataList["全部分类"] = [...iMax,
     ...dailyBestW['old']
-    ]
+    ];
+
+
+    const parseFavCount = (val) => Number(String(val ?? 0).replace(/,/g, '')) || 0;
+    const over10kMap = new Map();
+
+    for (const item of dataList['全部分类']) {
+        if (!item || !item.番号) continue;
+        if (parseFavCount(item['收藏人数']) > 10000) {
+            const existing = over10kMap.get(item.番号);
+            if (!existing || parseFavCount(item['收藏人数']) > parseFavCount(existing['收藏人数'])) {
+                over10kMap.set(item.番号, item);
+            }
+        }
+    }
+
+    dataList['综合分类破万人收藏🧸ྀི'] = Array.from(over10kMap.values())
+        .sort((a, b) => parseFavCount(b['收藏人数']) - parseFavCount(a['收藏人数']));
 
 
     window.dataList = dataList;
-
     window.superMax = [...dataList["全部分类"]].filter((item, index, self) =>
         index === self.findIndex(t => t.番号 === item.番号)
     ); // 去重后的 dataList["全部分类"]
@@ -202,11 +221,17 @@ async function fetchCodes() {
         index === self.findIndex(t => t.番号 === item.番号)
     );
 
+
     window.uniqueByqbflCR = uniqueByqbfl;
 
+
+
     setTimeout(() => {
+        // 数据就绪后再渲染列表
         categoryChange();
+        //categoryChange();
     }, 1000);
+
 }
 
 // 初始化数据加载
