@@ -1,7 +1,7 @@
 
 /* -- 不要文章内头图 --*/
 const style = document.createElement('style');
-    style.textContent = `
+style.textContent = `
         div.entry-thumbnail .img-responsive {
            display: none !important;
         }
@@ -34,7 +34,7 @@ function closeConfirm(result) {
 
 /* ---------- 修复：确认后才执行 ---------- */
 async function confirmndExecute(historyOrFav, itext = '', fun) {
-    
+
     if (itext !== '') {
         maskText.textContent = itext;
     }
@@ -58,7 +58,7 @@ window.fixPage = fixPage;
 
 function fixPage() {
     var url_Now = window.location.protocol + "//" + window.location.host + window.location.pathname;
-    
+
     if (window.location.href !== url_Now) {
         // 场景 1：带有参数或锚点，去除参数并剥离跳转
         window.location.replace(url_Now);
@@ -139,63 +139,63 @@ window.onload = () => { // https://limbopro.com/archives/10713.html 保留彩色
 
     const orbtn = document.getElementById('idaohang');
 
-if (!orbtn) {
-    console.error('未找到 id="idaohang" 的按钮');
-} else {
-    const clone = orbtn.cloneNode(true);
+    if (!orbtn) {
+        console.error('未找到 id="idaohang" 的按钮');
+    } else {
+        const clone = orbtn.cloneNode(true);
 
-    // 修改属性
-    clone.id = 'iSatus';
-    clone.setAttribute('data-original-title', '查看网站状态');
-    clone.style.top = '321px';
+        // 修改属性
+        clone.id = 'iSatus';
+        clone.setAttribute('data-original-title', '查看网站状态');
+        clone.style.top = '321px';
 
-    // 更换图标（推荐用代表“状态/监控”的图标）
-
-       
-    const icon = clone.querySelector('i');
-    if (icon) {
-        icon.className = 'glyphicon glyphicon-signal';  // 信号波形图，最合适“状态”
-        // 其他备选：glyphicon-stats、glyphicon-dashboard、glyphicon-eye-open
-    }
+        // 更换图标（推荐用代表“状态/监控”的图标）
 
 
-    // 关键：点击 #iSatus 按钮 → 执行你指定的确认 + 跳转逻辑
-    clone.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-
-        // 假设你已经有 confirmndExecute 函数（大多数网站都有这个通用确认弹窗）
-        if (typeof confirmndExecute === 'function') {
-            confirmndExecute('', '即将跳往查看网站状态！', () => {
-                webStatus();   // 确认后执行的函数
-            });
-        } else {
-            // 如果没这个函数，直接降级处理
-            if (confirm('即将跳往查看网站状态！')) {
-                webStatus();
-            }
+        const icon = clone.querySelector('i');
+        if (icon) {
+            icon.className = 'glyphicon glyphicon-signal';  // 信号波形图，最合适“状态”
+            // 其他备选：glyphicon-stats、glyphicon-dashboard、glyphicon-eye-open
         }
-    });
 
-    // 美化：鼠标指针 + 悬停效果
-    clone.style.cursor = 'pointer';
-    clone.addEventListener('mouseenter', () => clone.style.opacity = '0.85');
-    clone.addEventListener('mouseleave', () => clone.style.opacity = '1');
 
-    // 插入到原按钮后面
-    orbtn.after(clone);
+        // 关键：点击 #iSatus 按钮 → 执行你指定的确认 + 跳转逻辑
+        clone.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
 
-    // 重新初始化 Bootstrap Tooltip（必须！）
-if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
-    // 兼容 Bootstrap 5+ (原生JS)
-    new bootstrap.Tooltip(clone);
-} else if (typeof jQuery !== 'undefined' && typeof $().tooltip === 'function') {
-    // 兼容 Bootstrap 3/4 (依赖 jQuery)
-    $('#' + clone.id).tooltip(); 
-}
+            // 假设你已经有 confirmndExecute 函数（大多数网站都有这个通用确认弹窗）
+            if (typeof confirmndExecute === 'function') {
+                confirmndExecute('', '即将跳往查看网站状态！', () => {
+                    webStatus();   // 确认后执行的函数
+                });
+            } else {
+                // 如果没这个函数，直接降级处理
+                if (confirm('即将跳往查看网站状态！')) {
+                    webStatus();
+                }
+            }
+        });
 
-    console.log('状态按钮 #iSatus 创建成功！点击将弹出确认框 → 确认后执行 webStatus()');
-}
+        // 美化：鼠标指针 + 悬停效果
+        clone.style.cursor = 'pointer';
+        clone.addEventListener('mouseenter', () => clone.style.opacity = '0.85');
+        clone.addEventListener('mouseleave', () => clone.style.opacity = '1');
+
+        // 插入到原按钮后面
+        orbtn.after(clone);
+
+        // 重新初始化 Bootstrap Tooltip（必须！）
+        if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+            // 兼容 Bootstrap 5+ (原生JS)
+            new bootstrap.Tooltip(clone);
+        } else if (typeof jQuery !== 'undefined' && typeof $().tooltip === 'function') {
+            // 兼容 Bootstrap 3/4 (依赖 jQuery)
+            $('#' + clone.id).tooltip();
+        }
+
+        console.log('状态按钮 #iSatus 创建成功！点击将弹出确认框 → 确认后执行 webStatus()');
+    }
 
 };
 
@@ -232,70 +232,44 @@ function css_add_x(css, here_write_css_name_you_want) {
     document.querySelector('html').insertBefore(css_name_x, body);
 }
 
-// Crisp Start
-// Crisp End
 
-var ua = navigator.userAgent;
-// console.log(ua);
-if (ua.indexOf("Chrome-Lighthouse") == -1
-    && ua.indexOf("Googlebot") == -1
-    && ua.indexOf("bot") == -1) {
 
-    // 暂时性下架 start 全面屏蔽
-    const varr = {
-        ads_host1: [ // 要屏蔽的链接
-            //"https://limbopro.com/archives/bygcloud.html",
-            "https://limbopro.com/archives/v2ray-soCloud.html",
-            "https://limbopro.com/archives/klee_trojan.html",
-            "https://zhuangzhuang.cf"
-        ],
-        ads_host2: [ // 要屏蔽的链接
-            ///"https://limbopro.com/archives/flyingbird.html",
-            ///"https://limbopro.com/archives/CatNet.html",
-            "https://limbopro.com/archives/cylink.html",
-            "https://limbopro.com/archives/v2ray-jinkela.html",
-            "https://limbopro.com/archives/unolink.html",
-            "https://limbopro.com/archives/n3ro.html",
-            ///'https://limbopro.com/archives/27873.html',
-            ///"https://limbopro.com/archives/29202.html",
-            "https://limbopro.com/archives/1423.html",
-            "https://limbopro.com/archives/mdss.html",
-            //"https://limbopro.com/archives/trojan_1yunti.html",
-            "https://limbopro.com/archives/27873.html",
-            "https://limbopro.com/archives/x-air-4-v2ray.html",
-            "https://zhuangzhuang.cf",
-            // 2025.02.25 "https://limbopro.com/archives/%E6%9C%BA%E5%9C%BA%E6%8E%A8%E8%8D%90.html",
-        ],
-        search_results_css1: [ // 屏蔽全部
-            "div.panel-small.single-post.box-shadow-wrap-normal",
-            "div.post-inser.post.box-shadow-wrap-normal",
-            "li.list-group-item",
-            "li > a.auto"
-        ],
-        search_results_css2: [ // 屏蔽部分
-            "div.panel-small.single-post.box-shadow-wrap-normal",
-            "li > a.auto",
-        ]
-    }
+// 过时信息 2020 2021 2022 2023 2024
+// 不再显示但不会被删除
 
-    function ads_Remove(array1, array2) {
-        var i, x;
-        for (i = 0; i < array1.length; i++) {
-            var ads_host_css = "[href*='" + array1[i] + "']";
-            var huge = document.querySelectorAll(array2);
-            for (x = 0; x < huge.length; x++) {
-                if (huge[x].querySelectorAll(ads_host_css).length) {
-                    huge[x].remove();
-                }
-            }
-        }
-    }
+(() => {
+    const BLOCK_SLUGS = [
+        'trojan_1yunti.html', 'unolink.html', 'CatNet.html', 'v2ray-jinkela.html',
+        'v2ray-soCloud.html', 'klee_trojan.html', 'cylink.html', 'n3ro.html',
+        '1423.html', 'mdss.html', 'x-air-4-v2ray.html', 'zhuangzhuang.cf',
+    ];
 
-    ads_Remove(varr.ads_host1, varr.search_results_css1);
-    ads_Remove(varr.ads_host2, varr.search_results_css2);
+    const CONTAINERS = [
+        'div.panel-small.single-post.box-shadow-wrap-normal',
+        'div.post-inser.post.box-shadow-wrap-normal',
+        'li.list-group-item',
+        'li > a.auto',
+    ].join(',');
 
-    // end
-}
+    const clean = () => {
+        document.querySelectorAll(CONTAINERS).forEach((el) => {
+            const hit = Array.from(el.querySelectorAll('a[href]')).some((a) =>
+                BLOCK_SLUGS.some((s) => a.href.includes(s))
+            );
+            if (!hit) return;
+            (el.matches('a.auto') ? el.closest('li') || el : el).remove();
+        });
+    };
+
+    clean();
+    new MutationObserver(clean).observe(document.body || document.documentElement, {
+        childList: true,
+        subtree: true,
+    });
+})();
+
+
+
 
 // 监听 visibility change 事件
 function visibility_local() {
